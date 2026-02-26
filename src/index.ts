@@ -69,9 +69,15 @@ class GeminiMcpServer {
 
   async start(): Promise<void> {
     try {
-      const isValid = await this.geminiService.validateConfig();
-      if (!isValid) {
-        throw new Error('Gemini API key validation failed');
+      // Skip API validation in test mode
+      const isTestMode = process.env.MCP_TEST_MODE === 'true';
+      if (!isTestMode) {
+        const isValid = await this.geminiService.validateConfig();
+        if (!isValid) {
+          throw new Error('Gemini API key validation failed');
+        }
+      } else {
+        logger.info('Running in test mode - skipping API validation');
       }
 
       logger.info('Starting Gemini MCP Server...');

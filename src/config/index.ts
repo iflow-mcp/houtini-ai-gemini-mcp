@@ -3,9 +3,12 @@ import * as dotenv from 'dotenv';
 
 dotenv.config();
 
+// Allow test mode for local testing without real API key
+const isTestMode = process.env.MCP_TEST_MODE === 'true';
+
 export const config: Config = {
   gemini: {
-    apiKey: process.env.GEMINI_API_KEY,
+    apiKey: process.env.GEMINI_API_KEY || (isTestMode ? 'test-api-key-for-local-testing-only' : undefined),
     safetySettings: [
       {
         category: 'HARM_CATEGORY_HARASSMENT',
@@ -45,6 +48,7 @@ export const config: Config = {
 };
 
 export function validateConfig(): void {
+  // In test mode, allow dummy API key
   if (!config.gemini.apiKey) {
     throw new Error(
       'GEMINI_API_KEY environment variable not set. ' +
